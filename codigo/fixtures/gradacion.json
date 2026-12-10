@@ -1,0 +1,10 @@
+{
+ "instancias": "esquema",
+ "v": 1,
+ "name": "Gradación",
+ "code": "gra",
+ "color": "#4aa3a0",
+ "ref": "Martin, J. R. y White, P. R. R. (2005). *The language of evaluation: Appraisal in English*. Palgrave Macmillan.\nHood, S. (2010). *Appraising research: Evaluation in academic writing*. Palgrave Macmillan.",
+ "lv": null,
+ "src": "FUERZA | Gradúa la intensidad o la cantidad: sube o baja el «volumen» de la evaluación.\n  intensificación | Gradúa la intensidad de cualidades, procesos o propuestas.\n    (cualidad) | Ej.: más orientada a la acción; muy grave.\n    (proceso) | Ej.: mira vs. explora; aumentó levemente.\n    (propuesta) | Ej.: debe / necesita considerar.\n  cuantificación | Gradúa cantidades y extensiones.\n    cantidad | Número o volumen de entidades, o frecuencia de procesos.\n      (entidad) | Cantidad de entidades: cuántas cosas o qué tanto de algo.\n        número | Ej.: pocos estudios; numerosas familias.\n        volumen | Ej.: evidencia masiva; una gran nube tóxica.\n      (proceso) | Cantidad de procesos: cuántas veces ocurre algo.\n        frecuencia | Ej.: encontrado con frecuencia; rara vez.\n    extensión (proceso) | Gradúa el alcance o la distancia de un proceso en el tiempo o el espacio.\n      alcance | Cuánto se extiende en el tiempo o el espacio.\n        tiempo | Ej.: por décadas; durante años.\n        espacio | Ej.: pervasivo; en toda la bahía.\n      distancia | Qué tan cerca o lejos está en el tiempo o el espacio.\n        tiempo | Ej.: más recientemente; hace poco.\n        espacio | Ej.: divergente; a pocos metros.\nFOCO | Gradúa la nitidez de una categoría: agudiza o difumina sus límites.\n  especificidad | Ajusta qué tan típica es una entidad dentro de su categoría.\n    autenticidad | Ej.: investigación «real»; un verdadero desastre.\n    particularidad | Ej.: en particular; específicamente.\n  logro | Ajusta qué tan completo o realizado está un proceso.\n    completitud | Ej.: tratar de; intentar.\n    actualización | Ej.: sugiere; probablemente muestra (proposición)."
+}

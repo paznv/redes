@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+import path from 'node:path';
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+await p.goto('file://' + path.resolve('dist/index.html'));
+await p.waitForTimeout(800);
+await p.screenshot({ path: process.argv[2] || 'captura.png' });
+console.log('errors', errs);
+await b.close();

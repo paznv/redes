@@ -1,0 +1,29 @@
+cláusula
+  MODO
+    mayor
+      ↘ +P: finito
+      indicativo
+        ↘ +P: abierto
+        informativo
+          declarativo
+            ↘ tono descendente
+          exclamativo
+            ↘ +Q-ex; #^Q-ex; Q-ex^P
+        interrogativo
+          polar
+            ↘ tono ascendente
+          elemental
+            ↘ +Q-int; #^Q-int; Q-int^P
+      imperativo
+        ↘ +P: restringido
+        yusivo
+          ↘ +P: 2
+          uno
+            ↘ +P: imp
+          uno +
+            ↘ +P: p/prs/sbj
+        hortativo
+          ↘ +P: 1p/prs/sbj
+        optativo
+          ↘ +P: 3/prs/sbj; +Que; #^Que
+    menor

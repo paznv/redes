@@ -1,0 +1,33 @@
+VALORACIÓN
+  COMPROMISO
+    monoglosia
+    heteroglosia
+  ACTITUD
+    AFECTO
+      in/felicidad
+      in/seguridad
+      in/satisfacción
+      des/inclinación
+    JUICIO
+      estima social
+        normalidad
+        capacidad
+        tenacidad
+      sanción social
+        integridad
+        veracidad
+    APRECIACIÓN
+      reacción
+        impacto
+        calidad
+      composición
+        complejidad
+        balance
+      balance
+  GRADACIÓN
+    FUERZA
+      subir
+      bajar
+    FOCO
+      agudizar
+      suavizar

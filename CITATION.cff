@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Si usa Redes en una investigación, cítela así. / If you use Redes in research, please cite it as below."
+type: software
+title: "Redes: diagramación para lingüística sistémico-funcional"
+authors:
+  - family-names: "Navia Vidal"
+    given-names: "Paz"
+version: "1.0"
+date-released: "2026-12-10"
+license: GPL-3.0-only
+url: "https://paznv.github.io/redes/"
+repository-code: "https://github.com/paznv/redes"
+keywords:
+  - lingüística sistémico-funcional
+  - redes sistémicas
+  - notación sistémica
+  - systemic functional linguistics
+  - system networks
+references:
+  - type: article
+    title: "Convenciones de notación sistémica"
+    authors:
+      - family-names: "Quiroz"
+        given-names: "Beatriz"
+    journal: "Onomázein"
+    volume: 33
+    start: 412
+    end: 426
+    year: 2016
+    doi: "10.7764/onomazein.33.24"

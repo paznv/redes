@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<!--CSP-->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redes: diagramación para lingüística sistémico-funcional</title>
+<meta name="description" content="Herramienta gratuita para dibujar redes sistémicas de la lingüística sistémico-funcional escribiéndolas como texto, según las convenciones de notación de Quiroz (2016). Funciona en el navegador, sin conexión.">
+<meta property="og:title" content="Redes: diagramación para lingüística sistémico-funcional">
+<meta property="og:description" content="Dibuja redes sistémicas escribiéndolas como texto. Exporta a PNG, SVG, PDF y PowerPoint.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paznv.github.io/redes/">
+<meta property="og:image" content="https://paznv.github.io/redes/vista-previa.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"%3E%3Crect x=".5" y=".5" width="99" height="99" rx="23" fill="%23fbfaf7" stroke="%230000001f"/%3E%3Cg transform="translate%2850 50%29 scale%281.12%29 translate%28-52.0 -50%29"%3E%3Crect x="21" y="46.5" width="9" height="7" rx="3.5" fill="%231d1d1f" opacity="0.3"/%3E%3Cg fill="none" stroke="%231d1d1f" stroke-width="2.62" stroke-linecap="round" stroke-linejoin="round" opacity=".6"%3E%3Cpath d="M31 50h1M38 33q-2.0 0 -2.0 4.5V45.5q0 4.5 -3.0 4.5q3.0 0 3.0 4.5V62.5q0 4.5 2.0 4.5M38 33H46M38 67H46M48 25v16M48 25h4M48 41h4M48 59v16M48 59h4M48 75h4"/%3E%3C/g%3E%3Crect x="55" y="18.5" width="27" height="13" rx="4" fill="%23f6d55c"/%3E%3Crect x="55" y="37.5" width="20" height="7" rx="3.5" fill="%231d1d1f" opacity="0.3"/%3E%3Crect x="55" y="55.5" width="24" height="7" rx="3.5" fill="%231d1d1f" opacity="0.3"/%3E%3Crect x="55" y="68.5" width="28" height="13" rx="4" fill="%23a8c5e6"/%3E%3C/g%3E%3C/svg%3E">
+<style><!--FONTFACES--></style>
+<style><!--STYLE--></style>
+</head><body>
+<header class="top">
+  <svg class="logo" width="40" height="40" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x=".5" y=".5" width="99" height="99" rx="23" fill="#fbfaf7" stroke="#0000001f"/><g transform="translate(50 50) scale(1.26) translate(-52.0 -50)"><rect x="21" y="46.0" width="9" height="8" rx="4.0" fill="#1d1d1f" opacity="0.38"/><g fill="none" stroke="#1d1d1f" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"><path d="M31 50h1M38 33q-2.0 0 -2.0 4.5V45.5q0 4.5 -3.0 4.5q3.0 0 3.0 4.5V62.5q0 4.5 2.0 4.5M38 33H46M38 67H46M48 25v16M48 25h4M48 41h4M48 59v16M48 59h4M48 75h4"/></g><rect x="55" y="18.0" width="27" height="14" rx="4" fill="#f6d55c"/><rect x="55" y="37.0" width="20" height="8" rx="4.0" fill="#1d1d1f" opacity="0.38"/><rect x="55" y="55.0" width="24" height="8" rx="4.0" fill="#1d1d1f" opacity="0.38"/><rect x="55" y="68.0" width="28" height="14" rx="4" fill="#a8c5e6"/></g></svg>
+  <div class="brand"><span class="bname" data-t="appName"></span><span class="bsub" data-t="appSub"></span></div>
+  <div class="grow"></div>
+  <nav class="actions">
+    <button id="btn-new" data-t="new"></button>
+    <label id="btn-open" class="btn" tabindex="0"><span data-t="open"></span><input id="file-open" type="file" accept=".json,application/json" hidden></label>
+    <button id="btn-save" data-t="save"></button>
+    <button id="btn-export" class="pri" data-t="export"></button>
+    <span class="sep"></span>
+    <button id="btn-guide" data-t="guide"></button>
+    <button id="btn-about" data-t="about"></button>
+    <div class="seg" role="group" aria-label="Idioma / Language"><button id="lang-es">ES</button><button id="lang-en">EN</button></div>
+  </nav>
+</header>
+<div class="body">
+  <aside id="side">
+    <label class="fld"><span data-t="netName"></span><input id="name" data-ph="netNamePh"></label>
+    <label class="fld grow-fld"><span data-t="editorLbl"></span><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+    <ul id="warnings" class="warnings"></ul>
+    <div class="card how"><b data-t="howTitle"></b><div id="how"></div></div>
+  </aside>
+  <div id="resizer" role="separator" aria-orientation="vertical" data-title="resize"></div>
+  <main>
+    <div class="toolbar">
+      <label><span data-t="font"></span><select id="opt-font"></select></label>
+      <input id="opt-local" data-ph="localFontPh" hidden>
+      <label><span data-t="size"></span><select id="opt-size"></select></label>
+      <label><span data-t="spacing"></span><input id="opt-spacing" type="range" min="0" max="10" step="1"></label>
+      <label><input id="opt-real" type="checkbox"><span data-t="reals"></span></label>
+      <label><input id="opt-ex" type="checkbox"><span data-t="examples"></span></label>
+      <div class="grow"></div>
+      <div class="zoom"><span data-t="zoom"></span><button id="zoom-out" aria-label="−">−</button><span id="zoom-val">100 %</span><button id="zoom-in" aria-label="+">+</button></div>
+    </div>
+    <div id="canvas" class="canvas"></div>
+    <footer class="foot">
+      <span><span data-t="notation"></span> <span id="ref-quiroz"></span></span>
+      <span class="ok"><i></i><span data-t="canOpen"></span> · <a id="link-inst" target="_blank" rel="noopener" data-t="annotate"></a></span>
+    </footer>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="dlg"><div id="dlg-body"></div><div class="dlg-foot"><span id="dlg-extra"></span><button id="dlg-close" data-t="close"></button></div></dialog>
+<script><!--SCRIPT--></script>
+</body></html>
