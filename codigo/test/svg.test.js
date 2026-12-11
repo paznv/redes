@@ -133,3 +133,12 @@ test('ninguna fuente modificada tiene «Reserved Font Name»', () => {
   }
   assert.ok(!FONTS.some(f => /Source|Gentium/.test(f.family)));
 });
+
+test('trazos de texto sin valores inválidos (NaN), aunque una coordenada caiga casi en un entero', async () => {
+  const { textPath, pathToD } = await import('../src/fonts.js');
+  const fonts = { ...load('literata'), fallback: load(FALLBACK) };
+  assert.doesNotMatch(textPath(fonts, 'imperativo', 0, 57.77, 12, false), /NaN/);
+  for (const w of ['interrogativo', 'elemental', 'tenacidad', 'reacción'])
+    for (let x = 0; x < 300; x += 7.31) assert.doesNotMatch(textPath(fonts, w, x, 57.77, 12, false), /NaN/, `${w} en x=${x}`);
+  assert.equal(pathToD([{ type: 'M', x: 60.00000000000001, y: 1e-15 }, { type: 'Q', x1: 1.006, y1: 2.5, x: 3, y: -0.004 }, { type: 'Z' }]), 'M60 0Q1.01 2.5 3 0Z');
+});

@@ -56,10 +56,25 @@ export function makeMeasure(fonts) {
 }
 
 // Contorno del texto (datos de ruta SVG) en la posición dada (y = línea de base).
+// Trazos SVG con 2 decimales. No se usa toPathData de opentype.js: su redondeo devuelve NaN
+// cuando una coordenada cae casi en un entero (p. ej. 60.00000000000001), y el navegador
+// deja de dibujar la palabra desde ese punto.
+const num = (v) => { const n = Math.round(v * 100) / 100; return String(n === 0 ? 0 : n); };
+export function pathToD(commands) {
+  let d = '';
+  for (const c of commands) {
+    if (c.type === 'Z') d += 'Z';
+    else if (c.type === 'M' || c.type === 'L') d += c.type + num(c.x) + ' ' + num(c.y);
+    else if (c.type === 'Q') d += 'Q' + num(c.x1) + ' ' + num(c.y1) + ' ' + num(c.x) + ' ' + num(c.y);
+    else if (c.type === 'C') d += 'C' + num(c.x1) + ' ' + num(c.y1) + ' ' + num(c.x2) + ' ' + num(c.y2) + ' ' + num(c.x) + ' ' + num(c.y);
+  }
+  return d;
+}
+
 export function textPath(fonts, text, x, y, size, italic) {
   let d = '';
   for (const r of runs(fonts, text, italic)) {
-    d += r.font.getPath(r.text, x, y, size, { kerning: true }).toPathData(2);
+    d += pathToD(r.font.getPath(r.text, x, y, size, { kerning: true }).commands);
     x += r.font.getAdvanceWidth(r.text, size, { kerning: true });
   }
   return d;

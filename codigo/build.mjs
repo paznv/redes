@@ -1,5 +1,6 @@
 // Arma dist/index.html: un solo archivo, sin conexiones externas.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
+import path from 'node:path';
 import { build } from 'esbuild';
 import { FONTS } from './src/fonts.js';
 import { packagesIn, collectLicenses, licensesText } from './scripts/licenses.mjs';
@@ -30,4 +31,6 @@ html = html.replace('<!--CSP-->', () => CSP)
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);
 writeFileSync('dist/licencias-terceros.txt', licensesText(libs));
+// Archivos que se publican junto a la app (robots.txt, sitemap.xml).
+for (const f of readdirSync('public')) copyFileSync(path.join('public', f), path.join('dist', f));
 console.log('dist/index.html', (html.length / 1048576).toFixed(2), 'MB');

@@ -37,3 +37,34 @@ test('los scripts no dependen de rutas de un computador en particular', () => {
     assert.ok(!/['"]\/opt\/|['"]\/tmp\//.test(s), f);
   }
 });
+
+const ui = () => readFileSync(new URL('../src/ui.html', import.meta.url), 'utf8');
+
+test('ícono de la pestaña: el dibujo se lee completo', () => {
+  const href = ui().match(/<link rel="icon" href="([^"]*)"/)[1];
+  assert.ok(href.startsWith('data:image/svg+xml,'));
+  const svg = decodeURIComponent(href.slice('data:image/svg+xml,'.length));
+  assert.match(svg, /^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svg, /<\/svg>$/);
+  assert.ok(svg.includes('#f6d55c') && svg.includes('#a8c5e6'), 'colores del logo');
+});
+
+test('buscadores: dirección canónica, ficha de software y título principal', () => {
+  const h = ui();
+  assert.match(h, /<link rel="canonical" href="https:\/\/paznv\.github\.io\/redes\/">/);
+  assert.match(h, /<meta name="twitter:card" content="summary_large_image">/);
+  const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(ld['@type'], 'SoftwareApplication');
+  assert.equal(ld.url, 'https://paznv.github.io/redes/');
+  assert.equal(ld.offers.price, '0');
+  assert.equal(ld.author.name, 'Paz Navia Vidal');
+  assert.ok(ld.keywords.includes('redes sistémicas') && ld.keywords.includes('system networks'));
+  assert.match(h, /<h1 class="brand"><span class="bname" data-t="appName">Redes<\/span><span class="bsub" data-t="appSub">diagramación para lingüística sistémico-funcional<\/span><\/h1>/);
+});
+
+test('robots.txt y sitemap.xml para publicar', () => {
+  const r = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  assert.match(r, /Sitemap: https:\/\/paznv\.github\.io\/redes\/sitemap\.xml/);
+  const s = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  assert.match(s, /<loc>https:\/\/paznv\.github\.io\/redes\/<\/loc>/);
+});

@@ -275,3 +275,13 @@ test('Acerca de: avisos de licencia de las librerías incluidas', async ({ page 
   await page.click('#libs summary');
   await expect(page.locator('#libs pre')).toContainText('Permission is hereby granted');
 });
+
+test('encabezado: logo y nombre a buen tamaño', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const logo = await page.locator('header .logo').boundingBox();
+  expect(logo.height).toBeGreaterThanOrEqual(52);
+  const fs = (sel) => page.locator(sel).evaluate(e => parseFloat(getComputedStyle(e).fontSize));
+  expect(await fs('.bname')).toBeGreaterThanOrEqual(22);
+  expect(await fs('.bsub')).toBeGreaterThanOrEqual(14);
+});
