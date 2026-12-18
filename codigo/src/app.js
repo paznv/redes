@@ -57,12 +57,19 @@ function render() {
   }
 }
 
+// ¿Hay alguna realización escrita en la red (también bajo una condición compuesta)?
+function hasReal(f) {
+  const sys = (s) => s.features.some(hasReal) || (s.systems || []).some(sys);
+  return f.realizations.length > 0 || f.systems.some(sys) || (f.compounds || []).some(c => c.systems.some(sys));
+}
+
 function draw() {
   const { root, errors } = parseNetwork(state.src, { name: state.name });
   const cv = $('#canvas');
   const w = $('#warnings');
   w.innerHTML = '';
-  errors.filter(e => e.code !== 'empty').forEach(e => { const li = document.createElement('li'); li.textContent = `${t('line')} ${e.line}: ${t('warn_' + e.code)}`; w.appendChild(li); });
+  errors.filter(e => e.code !== 'empty').forEach(e => { const li = document.createElement('li'); li.textContent = `${t('line')} ${e.line}: ${t('warn_' + e.code).replaceAll('{name2}', e.name2 || '').replaceAll('{name}', e.name || '')}`; w.appendChild(li); });
+  if (!state.red.realizations && hasReal(root)) { const li = document.createElement('li'); li.textContent = t('realHidden'); w.appendChild(li); }
   if (!root.name && !root.systems.length) { cv.innerHTML = `<div class="empty"></div>`; cv.firstChild.textContent = t('empty'); return; }
   const d = currentDrawing();
   if (!isLocal(state.red.font)) {
@@ -150,9 +157,13 @@ function onSrcInput(e) {
   const ls = ta.value.lastIndexOf('\n', pos - 1) + 1;
   const line = ta.value.slice(ls, pos);
   const m = line.match(/^([ \t ]*)>/);
-  if (m) {
+  // «>» también después del rasgo («fem >»), salvo en una condición compuesta o un encabezado entre
+  // corchetes, donde «poder > alto» es un camino, o si la línea ya tiene su ↘.
+  const before = line.slice(0, -1);
+  const inline = !m && line.endsWith('>') && /\S\s$/.test(before) && !/^\s*[([]/.test(before) && !before.includes('↘');
+  if (m || inline) {
     // execCommand conserva el historial de deshacer (Ctrl+Z) del editor.
-    const i = ls + m[1].length;
+    const i = m ? ls + m[1].length : pos - 1;
     ta.setSelectionRange(i, i + 1);
     if (!document.execCommand('insertText', false, '↘')) ta.setRangeText('↘', i, i + 1, 'end');
     ta.setSelectionRange(pos, pos);

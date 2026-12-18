@@ -21,10 +21,12 @@ export const STR = {
       ['minúsculas', 'rasgo'],
       ['dos sistemas bajo un rasgo', 'simultaneidad (llave)'],
       ['> al inicio', 'enunciado de realización (se convierte en ↘)'],
+      ['2da > tú', 'realización en la misma línea del rasgo (el > se convierte en ↘)'],
       ['ej. al inicio', 'ejemplo (opcional; no forma parte de Quiroz, 2016)'],
       ['rasgo ^T', 'marcado condicional (superíndice)'],
       ['SISTEMA (recursivo)', 'sistema recursivo: agrega ‖ / ‘seguir’ y el lazo de vuelta'],
       ['[] (recursivo)', 'sistema recursivo sin nombre'],
+      ['(a y b)', 'condición de entrada compuesta: conjuntiva (y) o disyuntiva (o)'],
       ['rasgo | glosa', 'glosa: se guarda para Instancias, no se dibuja'],
     ],
     font: 'Fuente', size: 'Tamaño', spacing: 'Separación', reals: 'Realizaciones', examples: 'Ejemplos', zoom: 'Zoom',
@@ -36,6 +38,16 @@ export const STR = {
     warn_indent: 'sangría impar: usa dos espacios por nivel',
     warn_orphan: 'realización o ejemplo sin rasgo arriba',
     warn_markOnSystem: 'el marcado condicional (^I, ^T) va en un rasgo, no en un sistema',
+    warn_compoundMissing: 'el rasgo «{name}» no está en la red',
+    warn_compoundRepeated: 'el rasgo «{name}» aparece en más de un lugar: precisa cuál con el rasgo de arriba, p. ej. «poder > {name}»',
+    warn_compoundMixed: 'una condición de entrada compuesta junta los rasgos con «y» o con «o», no con ambas',
+    warn_compoundOne: 'una condición de entrada compuesta necesita al menos dos rasgos',
+    warn_compoundEmpty: 'falta el sistema que va debajo de la condición de entrada compuesta, con más sangría',
+    realHidden: 'Hay realizaciones ocultas: marca «Realizaciones», arriba del dibujo, para verlas',
+    warn_compoundSameSystem: '«{name}» y «{name2}» son opciones del mismo sistema y no se eligen juntas: la condición con «y» nunca se cumple (¿quizás «o»?)',
+    warn_compoundParen: 'revisa los paréntesis de la condición de entrada compuesta: se admite un grupo dentro de otro, como (3ra o (1ra y plural)), y entre rasgos y grupos va «y» u «o»',
+    warn_recursiveLeaf: '«(recursivo)» va en un rasgo que tiene opciones debajo, o en el nombre de un sistema',
+    warn_recursiveMany: 'de este rasgo salen varios sistemas: escribe «(recursivo)» junto al nombre del sistema que se repite',
     autosaveFail: 'No se pudo guardar automáticamente en este navegador. Usa «Guardar» para no perder la red.',
     otherTab: 'Esta red se está editando en otra pestaña: el guardado automático conserva solo la última. Usa «Guardar» para no perder trabajo.',
     exBigPng: 'La red es muy grande: el PNG se exportó a {dpi} ppp. Para máxima calidad, usa SVG o PDF.',
@@ -63,11 +75,12 @@ export const STR = {
 <tr><td><code>MODO</code> (en MAYÚSCULAS)</td><td>nombre de sistema; se dibuja en VERSALITAS sobre la flecha</td></tr>
 <tr><td><code>mayor</code> (en minúsculas)</td><td>rasgo; los rasgos bajo un rasgo forman un sistema más delicado</td></tr>
 <tr><td>dos sistemas en MAYÚSCULAS bajo un mismo rasgo</td><td>simultaneidad (llave)</td></tr>
-<tr><td><code>&gt; +P: finito</code></td><td>enunciado de realización; el signo &gt; se convierte en ↘</td></tr>
+<tr><td><code>&gt; +P: finito</code></td><td>enunciado de realización; el signo &gt; se convierte en ↘. También se puede escribir en la misma línea del rasgo: <code>2da &gt; tú</code> (queda <code>2da ↘ tú</code>)</td></tr>
 <tr><td><code>ej. pocos estudios</code></td><td>ejemplo, en cursiva entre paréntesis (se muestra con «Ejemplos»)</td></tr>
 <tr><td><code>monoglosia ^T</code></td><td>marcado condicional: la letra se dibuja como superíndice (también ^I)</td></tr>
 <tr><td><code>TAXIS (recursivo)</code></td><td>sistema recursivo: se agrega el sistema simultáneo ‖ / ‘seguir’ con el lazo que vuelve a la entrada</td></tr>
 <tr><td><code>[] (recursivo)</code></td><td>lo mismo, para un sistema recursivo sin nombre: los rasgos van debajo, con más sangría</td></tr>
+<tr><td><code>señalizar (recursivo)</code></td><td>lo mismo, escrito en el rasgo del que sale el sistema que se repite; el lazo vuelve a ese rasgo</td></tr>
 <tr><td><code>rasgo | glosa</code></td><td>glosa: no se dibuja, pero se conserva para Instancias</td></tr></table>
 <p>Ejemplo:</p>
 <pre>cláusula
@@ -78,7 +91,23 @@ export const STR = {
       imperativo
     menor</pre>
 <p>Los enunciados de realización usan los símbolos de Quiroz (2016, tabla 2): + (insertar), ^ (secuenciar), / (conflar), # (posición inicial o final), · (sin orden), ; (separar operaciones) y : (preseleccionar).</p>
-<p>La condición de entrada compuesta (Quiroz, 2016, tabla 1) llegará en una próxima versión.</p>
+<h3>Condición de entrada compuesta</h3>
+<p>Cuando un sistema depende de dos o más rasgos que están en ramas distintas, hay una condición de entrada compuesta (Quiroz, 2016, tabla 1). Se escribe al final de la red, sin sangría, una línea entre paréntesis con esos rasgos y, debajo, el sistema:</p>
+<pre>pronombre
+  PERSONA
+    1ra
+    2da
+    3ra
+  NÚMERO
+    singular
+    plural
+(3ra y singular)
+  GÉNERO
+    fem
+    masc</pre>
+<p><code>(3ra y singular)</code> es la condición conjuntiva («si 3ra y singular»): las líneas llegan a una llave. <code>(3ra o singular)</code> es la disyuntiva («si 3ra o singular»): las líneas llegan a un corchete. Pueden ser más de dos rasgos, siempre unidos por «y» o por «o», no por ambos. El sistema se dibuja a la derecha, a media altura entre los rasgos.</p>
+<p>Una condición puede llevar un grupo entre paréntesis, que se dibuja con su propia llave o corchete: <code>(3ra o (1ra y plural))</code> se lee «si 3ra, o bien si 1ra y plural». Se admite un grupo dentro de otro, no más.</p>
+<p>Si un rasgo aparece en más de un lugar de la red, se precisa cuál con el rasgo de arriba: <code>(poder &gt; alto y singular)</code> es el «alto» que está bajo «poder».</p>
 <h3>Ajustes</h3>
 <p>Fuente, tamaño y separación cambian el dibujo al instante. «Realizaciones» y «Ejemplos» muestran u ocultan esos elementos. Con «Fuente instalada…» se puede usar una fuente del propio computador escribiendo su nombre exacto.</p>
 <h3>Guardar y abrir</h3>
@@ -114,10 +143,12 @@ export const STR = {
       ['lower case', 'feature'],
       ['two systems under a feature', 'simultaneity (brace)'],
       ['> at the start', 'realisation statement (becomes ↘)'],
+      ['2nd > you', 'realisation on the feature’s own line (the > becomes ↘)'],
       ['ej. at the start', 'example (optional; not part of Quiroz, 2016)'],
       ['feature ^T', 'conditional marking (superscript)'],
       ['SYSTEM (recursive)', 'recursive system: adds ‖ / ‘go’ and the loop back'],
       ['[] (recursive)', 'unnamed recursive system'],
+      ['(a and b)', 'compound entry condition: conjunctive (and) or disjunctive (or)'],
       ['feature | gloss', 'gloss: kept for Instancias, not drawn'],
     ],
     font: 'Font', size: 'Size', spacing: 'Spacing', reals: 'Realisations', examples: 'Examples', zoom: 'Zoom',
@@ -129,6 +160,16 @@ export const STR = {
     warn_indent: 'odd indentation: use two spaces per level',
     warn_orphan: 'realisation or example with no feature above',
     warn_markOnSystem: 'conditional marking (^I, ^T) goes on a feature, not on a system',
+    warn_compoundMissing: 'the feature “{name}” is not in the network',
+    warn_compoundRepeated: 'the feature “{name}” appears in more than one place: say which with the feature above it, e.g. “power > {name}”',
+    warn_compoundMixed: 'a compound entry condition joins its features with “and” or with “or”, not both',
+    warn_compoundOne: 'a compound entry condition needs at least two features',
+    warn_compoundEmpty: 'the system that goes below the compound entry condition is missing (indented further)',
+    realHidden: 'Some realisations are hidden: tick “Realisations”, above the drawing, to show them',
+    warn_compoundSameSystem: '“{name}” and “{name2}” are options of the same system and are not chosen together: the condition with “and” is never met (perhaps “or”?)',
+    warn_compoundParen: 'check the brackets of the compound entry condition: one group inside another is allowed, as in (3rd or (1st and plural)), with “and” or “or” between features and groups',
+    warn_recursiveLeaf: '“(recursive)” goes on a feature with options below it, or on a system name',
+    warn_recursiveMany: 'several systems come out of this feature: write “(recursive)” next to the name of the system that repeats',
     autosaveFail: 'Could not save automatically in this browser. Use “Save” so you don’t lose the network.',
     otherTab: 'This network is being edited in another tab: autosave keeps only the latest. Use “Save” so you don’t lose work.',
     exBigPng: 'The network is very large: the PNG was exported at {dpi} ppi. For best quality, use SVG or PDF.',
@@ -156,11 +197,12 @@ export const STR = {
 <tr><td><code>MOOD</code> (in CAPITALS)</td><td>system name; drawn in SMALL CAPS above the arrow</td></tr>
 <tr><td><code>major</code> (lower case)</td><td>feature; features under a feature form a more delicate system</td></tr>
 <tr><td>two CAPITALISED systems under the same feature</td><td>simultaneity (brace)</td></tr>
-<tr><td><code>&gt; +P: finite</code></td><td>realisation statement; the &gt; sign becomes ↘</td></tr>
+<tr><td><code>&gt; +P: finite</code></td><td>realisation statement; the &gt; sign becomes ↘. It can also go on the feature’s own line: <code>2nd &gt; you</code> (becomes <code>2nd ↘ you</code>)</td></tr>
 <tr><td><code>ej. few studies</code></td><td>example, in italics within brackets (shown with “Examples”)</td></tr>
 <tr><td><code>monogloss ^T</code></td><td>conditional marking: the letter is drawn as a superscript (also ^I)</td></tr>
 <tr><td><code>TAXIS (recursive)</code></td><td>recursive system: adds the simultaneous system ‖ / ‘go’ with the loop back to the entry</td></tr>
 <tr><td><code>[] (recursive)</code></td><td>the same, for an unnamed recursive system: its features go below, further indented</td></tr>
+<tr><td><code>signal (recursive)</code></td><td>the same, written on the feature that leads to the repeating system; the loop goes back to that feature</td></tr>
 <tr><td><code>feature | gloss</code></td><td>gloss: not drawn, but kept for Instancias</td></tr></table>
 <p>Example:</p>
 <pre>clause
@@ -171,7 +213,23 @@ export const STR = {
       imperative
     minor</pre>
 <p>Realisation statements use the symbols in Quiroz (2016, table 2): + (insert), ^ (sequence), / (conflate), # (initial or final position), · (unordered), ; (separate operations) and : (preselect).</p>
-<p>Compound entry conditions (Quiroz, 2016, table 1) will come in a future version.</p>
+<h3>Compound entry condition</h3>
+<p>When a system depends on two or more features in different branches, there is a compound entry condition (Quiroz, 2016, table 1). Write at the end of the network, with no indentation, a line in parentheses with those features and, below it, the system:</p>
+<pre>pronoun
+  PERSON
+    1st
+    2nd
+    3rd
+  NUMBER
+    singular
+    plural
+(3rd and singular)
+  GENDER
+    fem
+    masc</pre>
+<p><code>(3rd and singular)</code> is the conjunctive condition (“if 3rd and singular”): the lines meet at a brace. <code>(3rd or singular)</code> is the disjunctive one (“if 3rd or singular”): the lines meet at a bracket. There can be more than two features, always joined by “and” or by “or”, not both. The system is drawn to the right, halfway between the features.</p>
+<p>A condition can include a group in brackets, drawn with its own brace or bracket: <code>(3rd or (1st and plural))</code> reads “if 3rd, or else if 1st and plural”. One group inside another is allowed, no deeper.</p>
+<p>If a feature appears in more than one place in the network, say which with the feature above it: <code>(power &gt; high and singular)</code> is the “high” under “power”.</p>
 <h3>Settings</h3>
 <p>Font, size and spacing update the drawing immediately. “Realisations” and “Examples” show or hide those elements. “Installed font…” lets you use a font on your own computer by typing its exact name.</p>
 <h3>Save and open</h3>

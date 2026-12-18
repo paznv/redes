@@ -10,11 +10,24 @@ export function braceRadius(b, w) {
   const { y1, y2, ym } = b;
   return Math.max(0.01, Math.min(1.2 * w, 0.3 * Math.min(ym - y1, y2 - ym)));
 }
+// x es la punta de la llave; con dir -1 (condición de entrada conjuntiva) la llave mira a la derecha.
 export function bracePath(b, w) {
   const { x, y1, y2, ym } = b;
   const r = braceRadius(b, w);
-  const m = x + w / 2;
-  return `M${n(x + w)} ${n(y1)}Q${n(m)} ${n(y1)} ${n(m)} ${n(y1 + r)}L${n(m)} ${n(ym - r)}Q${n(m)} ${n(ym)} ${n(x)} ${n(ym)}Q${n(m)} ${n(ym)} ${n(m)} ${n(ym + r)}L${n(m)} ${n(y2 - r)}Q${n(m)} ${n(y2)} ${n(x + w)} ${n(y2)}`;
+  const k = b.dir === -1 ? -w : w, m = x + k / 2;
+  return `M${n(x + k)} ${n(y1)}Q${n(m)} ${n(y1)} ${n(m)} ${n(y1 + r)}L${n(m)} ${n(ym - r)}Q${n(m)} ${n(ym)} ${n(x)} ${n(ym)}Q${n(m)} ${n(ym)} ${n(m)} ${n(ym + r)}L${n(m)} ${n(y2 - r)}Q${n(m)} ${n(y2)} ${n(x + k)} ${n(y2)}`;
+}
+// Las mismas curvas, como órdenes para las formas de PowerPoint.
+export function braceCmds(b, w) {
+  const { x, y1, y2, ym } = b;
+  const r = braceRadius(b, w);
+  const k = b.dir === -1 ? -w : w, m = x + k / 2;
+  return [{ m: [x + k, y1] }, { q: [m, y1, m, y1 + r] }, { l: [m, ym - r] }, { q: [m, ym, x, ym] }, { q: [m, ym, m, ym + r] }, { l: [m, y2 - r] }, { q: [m, y2, x + k, y2] }];
+}
+// Caja de una línea para PowerPoint: dibuja la diagonal de arriba-izquierda a abajo-derecha,
+// así que una línea que sube (p. ej. desde un rasgo hacia una condición de entrada compuesta) se voltea.
+export function lineBox(l) {
+  return { x: Math.min(l.x1, l.x2), y: Math.min(l.y1, l.y2), w: Math.abs(l.x2 - l.x1), h: Math.abs(l.y2 - l.y1), flipV: (l.x2 - l.x1) * (l.y2 - l.y1) < 0 };
 }
 export function loopPath(l) {
   const { x1, y1, xb, yb, ybot, r } = l, xr = x1 + r;

@@ -231,3 +231,152 @@ test('recursivo: el lazo vuelve a la línea antes de la llave, sin tocarla', () 
     assert.ok(b.x - L.xb >= 0.8 * 12, `${b.x - L.xb}`);
   }
 });
+
+const PRON2 = 'pronombre\n  PERSONA\n    1ra\n    2da\n    3ra\n  NÚMERO\n    singular\n    plural\n';
+const drawP = (src) => layoutNetwork(parseNetwork(src).root, { size: 12, spacing: 5, realizations: true, examples: false, measure: (t, r, s) => t.length * s * 0.5 });
+const txt = (d, t) => d.texts.find(x => x.text === t);
+
+test('entrada compuesta conjuntiva: llave hacia la derecha entre «3ra» y «singular», a la derecha de lo que hay a esa altura', () => {
+  const d = drawP(PRON2 + '(3ra y singular)\n  GÉNERO\n    fem\n    masc');
+  for (const t of ['GÉNERO', 'fem', 'masc']) assert.ok(txt(d, t), t);
+  const rb = d.braces.filter(b => b.dir === -1);
+  assert.equal(rb.length, 1);
+  const y3 = txt(d, '3ra').y, ys = txt(d, 'singular').y;
+  assert.ok(rb[0].ym > Math.min(y3, ys) && rb[0].ym < Math.max(y3, ys));
+  const lo = Math.min(y3, ys) - 12, hi = Math.max(y3, ys) + 12;
+  const rightMost = Math.max(...d.texts.filter(t => t.y > lo && t.y < hi && !['GÉNERO', 'fem', 'masc'].includes(t.text)).map(t => t.x + t.text.length * t.size * 0.5));
+  assert.ok(rb[0].x - d.braceW > rightMost, 'la llave queda a la derecha del texto a esa altura');
+  assert.ok(txt(d, 'fem').x > rb[0].x && txt(d, 'GÉNERO').x > rb[0].x);
+});
+
+test('entrada compuesta disyuntiva: barra vertical de «3ra» a «singular», sin llave invertida', () => {
+  const d = drawP(PRON2 + '(3ra o singular)\n  GÉNERO\n    fem\n    masc');
+  assert.equal(d.braces.filter(b => b.dir === -1).length, 0);
+  const y3 = txt(d, '3ra').y, ys = txt(d, 'singular').y;
+  const near = (a, b) => Math.abs(a - b) < 6;
+  assert.ok(d.lines.some(l => l.x1 === l.x2 && near(Math.min(l.y1, l.y2), Math.min(y3, ys) - 3.84) && near(Math.max(l.y1, l.y2), Math.max(y3, ys) - 3.84)));
+});
+
+test('entrada compuesta: un rasgo referido con su propio subsistema no rompe el dibujo', () => {
+  const d = drawP('x\n  A\n    a\n      p\n      q\n    b\n  B\n    c\n    d\n(a y c)\n  m\n  n');
+  assert.ok(txt(d, 'm') && txt(d, 'n'));
+  assert.ok(Number.isFinite(d.width) && Number.isFinite(d.height));
+  assert.ok(txt(d, 'm').x > txt(d, 'q').x);
+});
+
+test('entrada compuesta conjuntiva como en Quiroz: llave alta, casi de un rasgo al otro', () => {
+  const d = drawP(PRON2 + '(3ra y singular)\n  GÉNERO\n    fem\n    masc');
+  const b = d.braces.find(x => x.dir === -1);
+  const yA = txt(d, '3ra').y - 3.84, yB = txt(d, 'singular').y - 3.84;
+  assert.ok(b.y1 > yA && b.y1 <= yA + 0.3 * 12, `extremo superior ${b.y1} casi a la altura de «3ra» ${yA}`);
+  assert.ok(b.y2 < yB && b.y2 >= yB - 0.3 * 12, `extremo inferior ${b.y2} casi a la altura de «singular» ${yB}`);
+});
+
+test('entrada compuesta conjuntiva: de cada rasgo sale un solo trazo inclinado que no toca la llave', () => {
+  const d = drawP(PRON2 + '(3ra y singular)\n  GÉNERO\n    fem\n    masc');
+  const b = d.braces.find(x => x.dir === -1);
+  const arms = b.x - d.braceW;
+  for (const [name, toward] of [['3ra', b.y1], ['singular', b.y2]]) {
+    const t = txt(d, name), y = t.y - 3.84, end = t.x + name.length * 6;
+    const from = d.lines.filter(l => l.y1 === y && l.x1 >= end && l.x1 <= end + 6);
+    assert.equal(from.length, 1, `un solo trazo desde «${name}»`);
+    const l = from[0];
+    assert.ok(Math.abs(l.y2 - y) >= 0.4 * 12, `«${name}»: trazo inclinado`);
+    assert.ok(Math.sign(l.y2 - y) === Math.sign(toward - y), `«${name}»: apunta al extremo de la llave`);
+    assert.ok(l.x2 < arms - 0.15 * 12, `«${name}»: queda separado de la llave`);
+  }
+});
+
+test('entrada compuesta conjuntiva: la llave queda cerca de los rasgos', () => {
+  const d = drawP(PRON2 + '(3ra y singular)\n  GÉNERO\n    fem\n    masc');
+  const b = d.braces.find(x => x.dir === -1);
+  const s = txt(d, 'singular');
+  assert.ok(b.x - d.braceW - (s.x + 'singular'.length * 6) <= 1.3 * 12, 'poca distancia entre «singular» y la llave');
+});
+
+const PRON3 = 'pronombre\n  PERSONA\n    1era\n    2da\n    3era\n  NÚMERO\n    singular\n    plural\n(2da y singular)\n  REVERENCIA\n    coloquial\n    reverencial\n';
+// ¿Cruza el segmento el rectángulo del texto?
+function hitsText(l, t) {
+  const w = t.text.length * t.size * 0.5, x1 = t.x, x2 = t.x + w, y1 = t.y - 0.8 * t.size, y2 = t.y + 0.3 * t.size;
+  for (let i = 1; i < 40; i++) {
+    const x = l.x1 + (l.x2 - l.x1) * i / 40, y = l.y1 + (l.y2 - l.y1) * i / 40;
+    if (x > x1 && x < x2 && y > y1 && y < y2) return true;
+  }
+  return false;
+}
+for (const [nombre, extra] of [['disyuntiva', '(3era o plural)\n  GÉNERO\n    fem\n    masc'], ['conjuntiva de tres', '(3era y singular y plural)\n  GÉNERO\n    fem\n    masc']]) {
+  test(`dos condiciones compuestas (${nombre}): ninguna línea pasa sobre un texto y las llaves no se tapan`, () => {
+    const d = drawP(PRON3 + extra);
+    for (const l of d.lines) for (const t of d.texts) assert.ok(!hitsText(l, t), `línea ${JSON.stringify(l)} sobre «${t.text}»`);
+    const bs = d.braces.filter(b => b.dir === -1).sort((a, b) => a.y1 - b.y1);
+    for (let i = 1; i < bs.length; i++) if (Math.abs(bs[i].x - bs[i - 1].x) < d.braceW) assert.ok(bs[i].y1 > bs[i - 1].y2, 'llaves sin taparse');
+    for (const t of ['REVERENCIA', 'GÉNERO', 'coloquial', 'fem']) assert.ok(txt(d, t), t);
+  });
+}
+
+test('dos condiciones compuestas: la barra o llave no se alarga más allá de los rasgos que une', () => {
+  for (const extra of ['(3era o plural)\n  GÉNERO\n    fem\n    masc', '(3era y plural)\n  GÉNERO\n    fem\n    masc']) {
+    const d = drawP(PRON3 + extra);
+    const y3 = txt(d, '3era').y - 3.84, yp = txt(d, 'plural').y - 3.84;
+    const bars = d.lines.filter(l => l.x1 === l.x2 && l.y2 > l.y1 && l.x1 > txt(d, 'plural').x + 40 && l.x1 < txt(d, 'GÉNERO').x);
+    const braces = d.braces.filter(b => b.dir === -1 && b.ym > (y3 + yp) / 2);
+    for (const k of [...bars.map(l => [l.y1, l.y2]), ...braces.map(b => [b.y1, b.y2])]) {
+      assert.ok(k[0] >= y3 - 0.6 * 12 - 0.01 && k[1] <= yp + 1.0 * 12 + 0.01, `extensión ${k} dentro de «3era» ${y3} – «plural» ${yp}`);
+    }
+  }
+});
+
+// ¿Pasa el segmento por dentro de una llave o atraviesa una barra?
+function crossesJoint(d, l) {
+  for (const b of d.braces.filter(b => b.dir === -1)) {
+    for (let i = 1; i < 40; i++) {
+      const x = l.x1 + (l.x2 - l.x1) * i / 40, y = l.y1 + (l.y2 - l.y1) * i / 40;
+      if (x > b.x - d.braceW + 0.5 && x < b.x - 0.5 && y > b.y1 + 0.5 && y < b.y2 - 0.5) return 'llave';
+    }
+  }
+  for (const v of d.lines.filter(v => v.x1 === v.x2 && v !== l)) {
+    if (l.x1 === l.x2) continue;
+    const [a, b] = l.x1 < l.x2 ? [l, null] : [{ x1: l.x2, y1: l.y2, x2: l.x1, y2: l.y1 }, null];
+    if (a.x1 < v.x1 - 0.5 && a.x2 > v.x1 + 0.5) {
+      const y = a.y1 + (a.y2 - a.y1) * (v.x1 - a.x1) / (a.x2 - a.x1);
+      if (y > Math.min(v.y1, v.y2) + 0.5 && y < Math.max(v.y1, v.y2) - 0.5) return 'barra';
+    }
+  }
+  return false;
+}
+const BASE = 'pronombre\n  PERSONA\n    1era\n    2da\n    3era\n  NÚMERO\n    singular\n    plural\n';
+for (const [nombre, src] of [
+  ['español de Chile, con REVERENCIA', PRON3 + '(3era o (1era y plural))\n  GÉNERO\n    fem\n    masc'],
+  ['sola', BASE + '(3era o (1era y plural))\n  GÉNERO\n    fem\n    masc'],
+  ['grupo primero', BASE + '((1era y plural) o 3era)\n  GÉNERO\n    fem\n    masc'],
+  ['conjuntiva con grupo disyuntivo', BASE + '(plural y (1era o 3era))\n  GÉNERO\n    fem\n    masc'],
+]) {
+  test(`condición compuesta anidada (${nombre}): se dibuja sin pasar sobre textos, llaves ni barras`, () => {
+    const d = drawP(src);
+    for (const t of ['GÉNERO', 'fem', 'masc']) assert.ok(txt(d, t), t);
+    for (const l of d.lines) {
+      for (const t of d.texts) assert.ok(!hitsText(l, t), `línea ${JSON.stringify(l)} sobre «${t.text}»`);
+      assert.ok(!crossesJoint(d, l), `línea ${JSON.stringify(l)} cruza una ${crossesJoint(d, l)}`);
+    }
+    const bs = d.braces.filter(b => b.dir === -1).sort((a, b) => a.y1 - b.y1);
+    for (let i = 1; i < bs.length; i++) if (Math.abs(bs[i].x - bs[i - 1].x) < d.braceW) assert.ok(bs[i].y1 > bs[i - 1].y2, 'llaves sin taparse');
+    // el grupo interior (llave o barra) queda a la izquierda de la unión exterior
+    const gen = txt(d, 'GÉNERO');
+    const joints = [...bs.map(b => b.x), ...d.lines.filter(l => l.x1 === l.x2 && l.x1 > txt(d, 'singular').x + 40 && l.x1 < gen.x).map(l => l.x1)];
+    assert.ok(new Set(joints.map(x => Math.round(x))).size >= 2, 'dos columnas: grupo y unión exterior');
+  });
+}
+
+test('las líneas de una condición compuesta rodean los textos de la red (pronombres con REVERENCIA bajo 2da)', () => {
+  const src = 'pronombre\n  PERSONA\n    1era\n    2da\n      REVERENCIA\n        coloquial\n        reverencial\n    3era\n  NÚMERO\n    singular\n    plural\n(3era o (1era y plural) o (coloquial y plural))\n  GÉNERO\n    fem\n    masc\n    incl/n.b.';
+  for (const k of [0.5, 0.62]) {
+    const measure = (t, r, s) => t.length * s * k;
+    const d = layoutNetwork(parseNetwork(src).root, { size: 12, spacing: 5, realizations: true, examples: false, measure });
+    const hit = (l, t) => {
+      const x1 = t.x, x2 = t.x + measure(t.text, t.role, t.size), y1 = t.y - 0.8 * t.size, y2 = t.y + 0.3 * t.size;
+      for (let i = 1; i < 60; i++) { const x = l.x1 + (l.x2 - l.x1) * i / 60, y = l.y1 + (l.y2 - l.y1) * i / 60; if (x > x1 && x < x2 && y > y1 && y < y2) return true; }
+      return false;
+    };
+    for (const l of d.lines) for (const t of d.texts) assert.ok(!hit(l, t), `(${k}) línea ${JSON.stringify(l)} sobre «${t.text}»`);
+  }
+});

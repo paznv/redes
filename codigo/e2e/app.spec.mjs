@@ -126,7 +126,7 @@ test('el aviso flotante está oculto al abrir', async ({ page }) => {
 test('Guía y Acerca de se abren', async ({ page }) => {
   await open(page);
   await page.click('#btn-guide');
-  await expect(page.locator('#dlg')).toContainText('próxima versión');
+  await expect(page.locator('#dlg')).toContainText('Condición de entrada compuesta');
   await page.click('#dlg-close');
   await page.click('#btn-about');
   await expect(page.locator('#dlg')).toContainText('práctica habitual');
@@ -284,4 +284,57 @@ test('encabezado: logo y nombre a buen tamaño', async ({ page }) => {
   const fs = (sel) => page.locator(sel).evaluate(e => parseFloat(getComputedStyle(e).fontSize));
   expect(await fs('.bname')).toBeGreaterThanOrEqual(22);
   expect(await fs('.bsub')).toBeGreaterThanOrEqual(14);
+});
+
+test('«rasgo (recursivo)»: dibuja ‖ / ‘seguir’ y el lazo; avisa si el rasgo no tiene opciones', async ({ page }) => {
+  await open(page);
+  await page.fill('#name', '');
+  await page.fill('#src', 'invitar\n  señalizar (recursivo)\n    actitud anidada\n    por compromiso\n  posibilitar');
+  await expect(page.locator('#canvas svg path[data-kind="loop"]')).toHaveCount(1);
+  await expect(page.locator('#canvas')).not.toContainText('(recursivo)');
+  await page.fill('#src', 'invitar\n  señalizar (recursivo)\n  posibilitar');
+  await expect(page.locator('#warnings')).toContainText('«(recursivo)» va en un rasgo');
+});
+
+test('condición de entrada compuesta: se dibuja la red del pronombre y avisa si un rasgo no está', async ({ page }) => {
+  await open(page);
+  await page.fill('#name', '');
+  const P = 'pronombre\n  PERSONA\n    1ra\n    2da\n    3ra\n  NÚMERO\n    singular\n    plural\n';
+  await page.fill('#src', P + '(3ra y singular)\n  GÉNERO\n    fem\n    masc');
+  await expect(page.locator('#warnings li')).toHaveCount(0);
+  await expect(page.locator('#canvas svg path[data-kind="brace"]')).toHaveCount(2);
+  await page.fill('#src', P + '(3era y singular)\n  GÉNERO\n    fem\n    masc');
+  await expect(page.locator('#warnings')).toContainText('el rasgo «3era» no está en la red');
+});
+
+test('condición compuesta: avisa si «y» une opciones del mismo sistema; acepta un grupo entre paréntesis', async ({ page }) => {
+  await open(page);
+  await page.fill('#name', '');
+  const P = 'pronombre\n  PERSONA\n    1ra ↘yo\n    2da\n    3ra\n  NÚMERO\n    singular\n    plural\n';
+  await page.fill('#src', P + '(3ra y singular y plural)\n  GÉNERO\n    fem\n    masc');
+  await expect(page.locator('#warnings')).toContainText('«singular» y «plural» son opciones del mismo sistema');
+  await page.fill('#src', P + '(3ra o (1ra y plural))\n  GÉNERO\n    fem\n    masc');
+  await expect(page.locator('#warnings li')).toHaveCount(0);
+  await expect(page.locator('#canvas svg')).toContainText('GÉNERO');
+});
+
+test('> después del rasgo también se convierte en ↘; no dentro de una condición compuesta', async ({ page }) => {
+  await open(page);
+  await page.fill('#src', 'x\n  B\n');
+  await page.focus('#src');
+  await page.evaluate(() => { const t = document.querySelector('#src'); t.selectionStart = t.selectionEnd = t.value.length; });
+  await page.keyboard.type('    fem >ella');
+  await expect(page.locator('#src')).toHaveValue('x\n  B\n    fem ↘ella');
+  await page.keyboard.type('\n(poder > alto');
+  await expect(page.locator('#src')).toHaveValue('x\n  B\n    fem ↘ella\n(poder > alto');
+});
+
+test('si hay realizaciones y están ocultas, se avisa', async ({ page }) => {
+  await open(page);
+  await setSrc(page, 'x\n  B\n    a ↘uno\n    b');
+  await expect(page.locator('#warnings li')).toHaveCount(0);
+  await page.uncheck('#opt-real');
+  await expect(page.locator('#warnings')).toContainText('Realizaciones');
+  await page.check('#opt-real');
+  await expect(page.locator('#warnings li')).toHaveCount(0);
 });

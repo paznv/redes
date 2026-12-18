@@ -142,3 +142,23 @@ test('trazos de texto sin valores inválidos (NaN), aunque una coordenada caiga 
     for (let x = 0; x < 300; x += 7.31) assert.doesNotMatch(textPath(fonts, w, x, 57.77, 12, false), /NaN/, `${w} en x=${x}`);
   assert.equal(pathToD([{ type: 'M', x: 60.00000000000001, y: 1e-15 }, { type: 'Q', x1: 1.006, y1: 2.5, x: 3, y: -0.004 }, { type: 'Z' }]), 'M60 0Q1.01 2.5 3 0Z');
 });
+
+test('llave que mira a la derecha (dir -1): brazos a la izquierda, punta en x', async () => {
+  const { bracePath } = await import('../src/svg.js');
+  const { braceCmds } = await import('../src/svg.js');
+  const b = { x: 100, y1: 0, y2: 40, ym: 20, dir: -1 };
+  assert.match(bracePath(b, 10), /^M90 0/);
+  assert.match(bracePath(b, 10), / 100 20Q/);
+  assert.match(bracePath({ x: 100, y1: 0, y2: 40, ym: 20 }, 10), /^M110 0/);
+  const cmds = braceCmds(b, 10);
+  assert.deepEqual(cmds[0], { m: [90, 0] });
+  assert.equal(cmds[cmds.length - 1].q[2], 90);
+});
+
+test('PowerPoint: una línea que sube se voltea verticalmente; las demás no', async () => {
+  const { lineBox } = await import('../src/svg.js');
+  assert.deepEqual(lineBox({ x1: 0, y1: 10, x2: 10, y2: 0 }), { x: 0, y: 0, w: 10, h: 10, flipV: true });
+  assert.deepEqual(lineBox({ x1: 10, y1: 0, x2: 0, y2: 10 }), { x: 0, y: 0, w: 10, h: 10, flipV: true });
+  assert.equal(lineBox({ x1: 0, y1: 0, x2: 10, y2: 10 }).flipV, false);
+  assert.equal(lineBox({ x1: 0, y1: 5, x2: 10, y2: 5 }).flipV, false);
+});

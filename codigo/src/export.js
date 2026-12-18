@@ -3,7 +3,7 @@ import { jsPDF } from 'jspdf';
 import 'svg2pdf.js';
 import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
-import { drawingToSVG, INK, braceRadius } from './svg.js';
+import { drawingToSVG, INK, braceCmds, lineBox } from './svg.js';
 import { fontById, fontReadme } from './fonts.js';
 import { safeFontName, pngDpi } from './limits.js';
 
@@ -84,12 +84,6 @@ function shapePoints(cmds) {
   const points = cmds.map(c => c.m ? { ...r(c.m[0], c.m[1]), moveTo: true } : c.l ? r(c.l[0], c.l[1]) : { ...r(c.q[2], c.q[3]), curve: { type: 'quadratic', x1: (c.q[0] - x0) * PT, y1: (c.q[1] - y0) * PT } });
   return { x: x0 * PT, y: y0 * PT, w: (x1 - x0) * PT, h: (y1 - y0) * PT, points };
 }
-export function braceCmds(b, w) {
-  const { x, y1, y2, ym } = b;
-  const r = braceRadius(b, w);
-  const m = x + w / 2;
-  return [{ m: [x + w, y1] }, { q: [m, y1, m, y1 + r] }, { l: [m, ym - r] }, { q: [m, ym, x, ym] }, { q: [m, ym, m, ym + r] }, { l: [m, y2 - r] }, { q: [m, y2, x + w, y2] }];
-}
 export function loopCmds(l) {
   const { x1, y1, xb, yb, ybot, r } = l, xr = x1 + r;
   return [{ m: [x1, y1] }, { q: [xr, y1, xr, y1 + r] }, { l: [xr, ybot - r] }, { q: [xr, ybot, x1, ybot] }, { l: [xb + r, ybot] }, { q: [xb, ybot, xb, ybot - r] }, { l: [xb, yb] }];
@@ -108,7 +102,7 @@ export async function exportPPTX(d, { family, fonts, measure }) {
   const color = INK.slice(1).toUpperCase();
   const lw = Math.max(0.5, 0.06 * (d.size || 12));
   const line = { color, width: lw };
-  d.lines.forEach(l => slide.addShape(pptx.ShapeType.line, { x: Math.min(l.x1, l.x2) * PT, y: Math.min(l.y1, l.y2) * PT, w: Math.abs(l.x2 - l.x1) * PT, h: Math.abs(l.y2 - l.y1) * PT, line }));
+  d.lines.forEach(l => { const b = lineBox(l); slide.addShape(pptx.ShapeType.line, { x: b.x * PT, y: b.y * PT, w: b.w * PT, h: b.h * PT, flipV: b.flipV, line }); });
   const geo = [...d.arrows.map(a => arrowCmds(a, d.size || 12)), ...d.braces.map(b => braceCmds(b, d.braceW)), ...d.realArrows.map(realCmds), ...(d.loops || []).map(loopCmds)];
   geo.forEach(cmds => slide.addShape(pptx.ShapeType.custGeom, { ...shapePoints(cmds), line, fill: { type: 'none' } }));
   // Línea de base → borde superior del cuadro de texto según las métricas de la fuente.
